@@ -2,6 +2,7 @@ package cattle
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -84,4 +85,17 @@ func toNumber(value interface{}) (result interface{}) {
 		return
 	}
 	return
+}
+
+// identifierPattern allows only safe ClickHouse identifier characters
+// (letters, digits and underscore). It is used to reject table and column
+// names before they are interpolated into DDL statements.
+var identifierPattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
+// assertIdentifier returns an error when name is not a safe SQL identifier.
+func assertIdentifier(name string) error {
+	if !identifierPattern.MatchString(name) {
+		return fmt.Errorf("invalid identifier: %q", name)
+	}
+	return nil
 }

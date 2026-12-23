@@ -30,6 +30,15 @@ func (c *CreateTable) init() {
 func (c *CreateTable) Do() error {
 	c.addDefaultColumn()
 
+	if err := assertIdentifier(c.name); err != nil {
+		return err
+	}
+	for i := 0; i < len(c.items); i++ {
+		if err := assertIdentifier(c.items[i].variable); err != nil {
+			return err
+		}
+	}
+
 	sql := fmt.Sprintf("CREATE TABLE IF NOT EXISTS %s (\n", c.name)
 	for i := 0; i < len(c.items); i++ {
 		n := ","
